@@ -1,200 +1,122 @@
-"""
-ui_streamlit.py - FINAL WORKING VERSION
-✅ Fixed Chroma deprecation
-✅ Fixed empty DB (0 documents)
-✅ Persistent storage
-✅ Working supervisor pipeline
+"""Streamlit UI for the Enterprise RAG Analyst.
+
+Two modes:
+- Local (no keys): BM25 retrieval with an extractive, cited answer. Works offline.
+- Agent (Azure OpenAI): the multi-agent supervisor pipeline over a Chroma index.
 """
 
+from __future__ import annotations
+
+import json
 import os
 import sys
 import time
-import json
-import streamlit as st
 from pathlib import Path
-from dotenv import load_dotenv
 
-# Add project root to path
-CURRENT_DIR = os.path.dirname(__file__)
-PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, '..'))
-if PROJECT_ROOT not in sys.path:
-    sys.path.append(PROJECT_ROOT)
+import streamlit as st
 
-load_dotenv()
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-# ✅ FIXED IMPORTS
-from langchain_core.documents import Document
-from langchain_chroma import Chroma  # ✅ langchain-chroma
-from ingestion.ingestion import (
-    load_uploaded_pdfs, 
-    semantic_chunk_docs, 
-    buildvectorstore  # We'll update this function
-)
-from ingestion.retrieval import HybridRetriever
-from agents.supervisor_agent import run_supervisor_pipeline
+from core.local_index import LocalIndex  # noqa: E402
 
-# Page config
-st.set_page_config(page_title="GenAI Assignment - Internal Analyst", layout="wide")
+st.set_page_config(page_title="Enterprise RAG Analyst", layout="wide")
 
-st.title("🧠 GenAI Assignment - Internal AI Analyst")
-st.markdown("**Supervisor Agent Only** - Multi-agent RAG pipeline")
-
-# ========== SIDEBAR: UPLOAD & INDEX ==========
-st.sidebar.header("1. Upload PDFs")
-uploaded_files = st.sidebar.file_uploader(
-    "Upload policy manuals, financial PDFs", 
-    type="pdf", 
-    accept_multiple_files=True
+st.markdown(
+    """
+    <style>
+    .block-container {padding-top: 2rem; max-width: 1100px;}
+    .ev {border-left: 3px solid #4f46e5; padding: .4rem .8rem; margin: .4rem 0; background: #f8fafc;}
+    .src {font-size: .8rem; color: #475569;}
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
-# Session state
-if 'vectordb' not in st.session_state:
-    st.session_state.vectordb = None
-if 'docs' not in st.session_state:
-    st.session_state.docs = None
+st.title("Enterprise RAG Analyst")
+st.caption("Ask questions over policy and finance PDFs. Every answer cites its source and page.")
 
-CHROMA_DB_DIR = os.path.join(PROJECT_ROOT, "data", "chroma_db")
+if "index" not in st.session_state:
+    st.session_state.index = LocalIndex()
+    st.session_state.files = []
+index: LocalIndex = st.session_state.index
 
-if st.sidebar.button("🚀 Build Index", type="primary"):
-    if not uploaded_files:
-        st.sidebar.error("❌ Please upload at least one PDF.")
+with st.sidebar:
+    st.header("1. Documents")
+    azure_ready = all(os.getenv(k) for k in ("AZURE_OPENAI_API_KEY", "AZURE_OPENAI_ENDPOINT"))
+    mode = st.radio(
+        "Answer mode",
+        ["Local (no keys)", "Agent (Azure OpenAI)"],
+        index=0,
+        help="Local mode returns the best-matching sentence with its citation. "
+        "Agent mode runs the multi-agent supervisor and needs Azure OpenAI credentials.",
+    )
+    if mode.startswith("Agent") and not azure_ready:
+        st.warning("Set AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT to use agent mode.")
+
+    uploads = st.file_uploader("Upload PDFs", type="pdf", accept_multiple_files=True)
+    c1, c2 = st.columns(2)
+    if c1.button("Index uploads", type="primary", disabled=not uploads):
+        for f in uploads:
+            if f.name not in st.session_state.files:
+                n = index.add_pdf(f, f.name)
+                st.session_state.files.append(f.name)
+                st.success(f"{f.name}: {n} chunks")
+    if c2.button("Load samples"):
+        for p in sorted((ROOT / "sample_docs").glob("*.pdf")):
+            if p.name not in st.session_state.files:
+                index.add_pdf(str(p), p.name)
+                st.session_state.files.append(p.name)
+    if st.session_state.files:
+        st.markdown("**Indexed**")
+        for name in st.session_state.files:
+            st.write(f"- {name}")
+        st.caption(f"{len(index.chunks)} chunks")
+
+st.header("2. Ask a question")
+question = st.text_input("Question", placeholder="How many days of annual leave do I get?")
+top_k = st.slider("Evidence chunks", 1, 8, 4)
+
+if st.button("Ask", type="primary"):
+    if not index.chunks:
+        st.error("Index at least one PDF first (or click Load samples).")
+    elif not question.strip():
+        st.error("Enter a question.")
     else:
-        with st.spinner("📖 Reading → 🔪 Chunking → 💾 Indexing PDFs..."):
-            try:
-                # Step 1: Load PDFs
-                raw_docs = load_uploaded_pdfs(uploaded_files)
-                st.sidebar.info(f"📄 Loaded {len(raw_docs)} pages")
-                
-                # Step 2: Chunk
-                chunks = semantic_chunk_docs(raw_docs)
-                st.sidebar.info(f"🔪 Created {len(chunks)} chunks")
-                
-                if not chunks:
-                    st.sidebar.error("❌ No text chunks created. Check PDFs.")
-                else:
-                    # Step 3: Build Vectorstore WITH PERSISTENCE ✅
-                    vectordb = buildvectorstore(
-                        chunks, 
-                        persistdir=CHROMA_DB_DIR  # ✅ FIXED
-                    )
-                    
-                    # Store raw chunks for BM25
-                    st.session_state.vectordb = vectordb
-                    st.session_state.docs = chunks
-                    
-                    # Verify count
-                    count = len(vectordb.get()['documents'])
-                    st.sidebar.success(f"✅ Indexed **{count}** docs from {len(uploaded_files)} files!")
-                    st.sidebar.info(f"💾 Saved to: `{CHROMA_DB_DIR}`")
-                    
-            except Exception as e:
-                st.sidebar.error(f"❌ Indexing failed: {str(e)}")
-                st.sidebar.info("Try simpler PDFs or check Azure credentials")
-
-# ========== MAIN: QUERY ==========
-st.header("2. Ask a Question")
-question = st.text_input("Your question about the uploaded documents", 
-                        placeholder="e.g., 'how to start machine?'")
-
-if st.button("🤖 Run Supervisor Agent", type="primary", use_container_width=True):
-    if not st.session_state.vectordb or st.session_state.docs is None:
-        st.error("👆 **Upload PDFs** → **Build Index** first!")
-    elif len(st.session_state.docs) == 0:
-        st.error("❌ **Index has 0 chunks**. Upload valid PDFs.")
-    elif not question:
-        st.error("❌ Enter a question.")
-    else:
-        vectordb = st.session_state.vectordb
-        docs = st.session_state.docs
-        
         t0 = time.time()
-        final_json_str = ""
-        
-        with st.spinner("🧠 Supervisor Agent analyzing..."):
+        if mode.startswith("Agent") and azure_ready:
             try:
-                # ✅ YOUR SUPERVISOR PIPELINE
-                final_json_str = run_supervisor_pipeline(question, vectordb, docs)
-            except Exception as e:
-                final_json_str = json.dumps({
-                    "error": "Azure filter blocked response",
-                    "details": str(e),
-                    "question": question
-                })
-        
+                from agents.supervisor_agent import run_supervisor_pipeline
+                from ingestion.ingestion import buildvectorstore
+                from langchain_core.documents import Document
+
+                docs = [Document(page_content=c.text, metadata={"source": c.source, "page": c.page}) for c in index.chunks]
+                raw = run_supervisor_pipeline(question, buildvectorstore(docs, persistdir=str(ROOT / "data" / "chroma_db")), docs)
+                parsed = json.loads(raw)
+                answer, confidence = parsed.get("answer", raw), parsed.get("confidence_score", 0.0)
+                evidence = [(c.get("source", "?"), None, c.get("text", ""), c.get("score", 0.0)) for c in parsed.get("top_chunks", [])]
+                missing = False
+            except Exception as e:  # show the real reason
+                st.error(f"Agent mode failed: {e}")
+                st.stop()
+        else:
+            res = index.answer(question, top_k=top_k)
+            answer, confidence, missing = res.answer, res.confidence, res.missing
+            evidence = [(h.chunk.source, h.chunk.page, h.chunk.text, h.score) for h in res.hits]
         latency = time.time() - t0
-        
-        # ========== DISPLAY RESULTS ==========
-        st.subheader("📊 Raw Supervisor Output")
-        st.code(final_json_str, language="json")
-        
-        try:
-            parsed = json.loads(final_json_str)
-        except:
-            parsed = {"answer": final_json_str, "context": []}
-        
-        # Layout
-        col1, col2 = st.columns([3, 1])
-        
-        with col1:
-            st.subheader("💡 Answer")
-            answer = parsed.get('answer', parsed.get('response', 'No answer generated.'))
-            st.markdown(answer)
-        
-        with col2:
-            st.subheader("📈 Metrics")
-            st.metric("Confidence", parsed.get('confidence_score', 0.0))
-            st.metric("Latency", f"{latency:.2f}s")
-        
-        # Evidence
-        st.subheader("📚 Top Evidence")
-        chunks = parsed.get('top_chunks', parsed.get('context', []))
-        if chunks:
-            for i, chunk in enumerate(chunks[:5]):
-                with st.expander(f"Chunk {i+1} • Score: {chunk.get('score', 0):.3f}"):
-                    st.write(f"**Source:** {chunk.get('source', 'N/A')}")
-                    st.textarea(chunk.get('text', ''), height=120)
-        else:
-            st.warning("No chunks retrieved.")
-        
-        # Analysis
-        st.subheader("🔍 Analysis")
-        st.write(parsed.get('missing_information', 'None identified.'))
-        
-        # Debug
-        with st.expander("🔧 Debug Info"):
-            st.metric("Total chunks in index", len(st.session_state.docs))
-            st.json(parsed.get('diagnostics', {}))
-        
-        st.sidebar.markdown("---")
-        st.sidebar.info(
-            "**Supervisor Agent Only Mode**\n"
-            "• Multi-agent pipeline\n"
-            "• Direct Azure OpenAI\n"
-            "• No fallbacks\n"
-            "• Shows raw errors"
-        )
 
-# ========== LOAD EXISTING DB ==========
-if st.sidebar.button("📂 Load Existing DB"):
-    try:
-        embeddings = HFEmbeddings()  # From ingestion.ingestion
-        vectordb = Chroma(persist_directory=CHROMA_DB_DIR, embedding_function=embeddings)
-        collection_data = vectordb.get()
-        docs_count = len(collection_data.get("documents", []))
-        
-        if docs_count > 0:
-            # Extract docs for BM25
-            texts = collection_data.get("documents", [])
-            metadatas = collection_data.get("metadatas", [])
-            docs = [Document(page_content=t, metadata=m) for t, m in zip(texts, metadatas) if t]
-            
-            st.session_state.vectordb = vectordb
-            st.session_state.docs = docs
-            st.sidebar.success(f"✅ Loaded **{docs_count}** docs from existing DB!")
-        else:
-            st.sidebar.warning("❌ Existing DB is empty!")
-    except Exception as e:
-        st.sidebar.error(f"❌ Failed to load DB: {e}")
+        left, right = st.columns([3, 1])
+        with left:
+            st.subheader("Answer")
+            (st.warning if missing else st.success)(answer)
+        with right:
+            st.metric("Confidence", f"{confidence:.2f}")
+            st.metric("Latency", f"{latency * 1000:.0f} ms")
 
-st.sidebar.markdown("---")
-st.sidebar.caption("DeepAgents + LangChain + ChromaDB")
+        st.subheader("Evidence")
+        if not evidence:
+            st.info("Nothing in the indexed documents matched this question.")
+        for src, page, text, score in evidence:
+            loc = f"{src} p.{page}" if page else src
+            st.markdown(f"<div class='ev'><div class='src'>{loc} &middot; score {score:.2f}</div>{text}</div>", unsafe_allow_html=True)
