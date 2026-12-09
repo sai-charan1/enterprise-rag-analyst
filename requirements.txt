@@ -8,3 +8,7 @@ rank-bm25
 numpy
 pypdf
 streamlit
+
+langchain-chroma
+langchain-huggingface
+sentence-transformers
