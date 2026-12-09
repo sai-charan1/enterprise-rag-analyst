@@ -1,8 +1,8 @@
 # Internal AI Analyst (DeepAgents + RAG) 🚀
 
-An **end-to-end Retrieval-Augmented Generation (RAG) system** built using a **DeepAgents multi-agent workflow** to analyze **policy documents, product manuals, and financial reports** at enterprise scale.
+An **end-to-end Retrieval-Augmented Generation (RAG) system** built using a **DeepAgents multi-agent workflow** to analyze **policy documents, product manuals, and financial reports**.
 
-This project demonstrates **production-grade GenAI system design**, covering document ingestion, hybrid retrieval, multi-agent orchestration, grounded answer generation, and quantitative evaluation.
+This project covers document ingestion, hybrid retrieval, multi-agent orchestration, grounded answer generation, and quantitative evaluation.
 
 ---
 
@@ -40,14 +40,12 @@ genai-analyst/
 │   ├── evaluation.py             # Hallucination, precision/recall, latency
 │   ├── hallucination_data.json
 │   └── test_data.json
-├── notebooks/
-│   └── eval_notebook.ipynb       # Evaluation runner
+├── test.ipynb                   # Evaluation notebook
 ├── data/
 │   ├── raw/                      # Input PDFs (20+ documents)
 │   └── chroma_db/                # Vector store (auto-generated)
 ├── requirements.txt
 ├── .env.example
-├── Dockerfile                    # Optional containerized deployment
 └── README.md
 ```
 
@@ -102,7 +100,7 @@ AZURE_OPENAI_API_KEY=your-api-key
 
 ---
 
-### 4️⃣ Add PDFs (20+ Documents)
+### 4️⃣ Add your PDFs
 
 ```
 data/raw/
@@ -236,7 +234,7 @@ Supervisor Agent
 Run evaluation notebook:
 
 ```bash
-jupyter notebook notebooks/eval_notebook.ipynb
+jupyter notebook test.ipynb
 ```
 
 ### Metrics Computed
