@@ -107,7 +107,7 @@ AZURE_OPENAI_API_VERSION=2024-02-01
 AZURE_OPENAI_API_KEY=your-api-key
 ```
 
-> The system also works with local / open-source LLMs if Azure OpenAI is not configured.
+> Without Azure OpenAI credentials, use Local mode (BM25 retrieval with extractive, cited answers). Agent mode requires Azure OpenAI.
 
 ---
 
