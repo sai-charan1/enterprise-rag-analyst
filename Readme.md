@@ -113,6 +113,8 @@ Each document should ideally be **25+ pages** to simulate enterprise-scale data.
 
 ---
 
+> The first run downloads the `sentence-transformers/all-mpnet-base-v2` embedding model from Hugging Face (about 400 MB), so it needs internet access to huggingface.co.
+
 ### 5️⃣ Run the Streamlit UI
 
 ```bash
