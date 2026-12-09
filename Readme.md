@@ -6,6 +6,17 @@ This project covers document ingestion, hybrid retrieval, multi-agent orchestrat
 
 ---
 
+## Try it in 2 minutes (no API keys)
+
+```bash
+pip install streamlit pypdf reportlab pytest
+streamlit run app/ui_streamlit.py     # click "Load samples", then ask a question
+python -m eval.local_eval             # 6 answerable + 2 unanswerable questions, all must pass
+```
+
+Local mode indexes PDFs with BM25, returns the best-matching sentence with a `[file p.N]` citation, and refuses when the documents do not contain the answer. Agent mode (Azure OpenAI, multi-agent supervisor over Chroma) is the full pipeline described below and is selected in the sidebar once credentials are set.
+
+
 ## 🎯 What This Project Does
 
 1. Uploads **20+ PDFs** (policy, manuals, financial reports) via a **Streamlit UI**
