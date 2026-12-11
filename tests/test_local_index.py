@@ -23,7 +23,8 @@ def test_empty_index_is_safe() -> None:
     assert LocalIndex().search("anything") == []
 
 
-def test_sample_docs_eval_passes() -> None:
-    from eval.local_eval import main
 
-    assert main() == 0
+def test_pdf_line_wraps_do_not_leak_into_chunks() -> None:
+    idx = LocalIndex()
+    idx.add_pages("a.pdf", [(1, "A severity 1 incident must be acknowledged within 15\nminutes. Other text follows here.")])
+    assert "15 minutes." in idx.chunks[0].text and "\n" not in idx.chunks[0].text

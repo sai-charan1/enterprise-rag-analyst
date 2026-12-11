@@ -1,0 +1,10 @@
+services:
+  docqa:
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["docqa-data:/data"]
+    environment:
+      # Set a token to require "Authorization: Bearer <token>" on the API
+      DOCQA_TOKEN: ${DOCQA_TOKEN:-}
+volumes:
+  docqa-data:

@@ -1,14 +1,5 @@
-python-dotenv
-deepagents
-langchain-openai
-langchain-community
-langchain-text-splitters
-chromadb
-rank-bm25
-numpy
-pypdf
-streamlit
-
-langchain-chroma
-langchain-huggingface
-sentence-transformers
+# App (API + retrieval). The React UI is built with `npm run build` in frontend/.
+fastapi>=0.111
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pypdf>=4.0

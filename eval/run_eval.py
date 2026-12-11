@@ -1,11 +1,12 @@
 # evaluation/eval.py
+import json
 import os
 import sys
-import json
 import time
-from typing import List, Dict, Any
+from typing import Any
 
 from dotenv import load_dotenv
+
 load_dotenv()
 
 # Ensure project root on path
@@ -14,16 +15,15 @@ PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
+import numpy as np
+
+from agents.supervisor_agent import run_supervisor_pipeline
 from ingestion.ingestion import (
+    build_vectorstore,
+    enrich_chunks_with_metadata,
     load_uploaded_pdfs,
     semantic_chunk_docs,
-    enrich_chunks_with_metadata,
-    build_vectorstore,
 )
-from ingestion.retrieval import HybridRetriever
-from agents.supervisor_agent import run_supervisor_pipeline
-
-import numpy as np
 
 # ---------- Helpers ----------
 
@@ -32,7 +32,7 @@ def cosine_sim(a, b) -> float:
     b = np.array(b)
     return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-12))
 
-def load_test_questions() -> List[Dict[str, Any]]:
+def load_test_questions() -> list[dict[str, Any]]:
     """
     Replace this with loading from a JSON/CSV of labeled Q-A pairs.
     Minimal example structure:
@@ -88,10 +88,10 @@ def evaluate_latency(question: str, vectordb, docs) -> float:
     return t1 - t0
 
 def evaluate_single_case(
-    case: Dict[str, Any],
+    case: dict[str, Any],
     vectordb,
     docs,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Returns metrics for one question:
     - hallucination_flag
@@ -110,7 +110,7 @@ def evaluate_single_case(
 
     try:
         parsed = json.loads(answer_json_str)
-    except Exception:
+    except ValueError:
         parsed = {}
     answer_text = parsed.get("answer", "").lower()
     top_chunks = parsed.get("top_chunks", [])
