@@ -12,7 +12,7 @@ pytest tests/ -v
 ```bash
 pip install -r requirements.txt
 cp .env.example .env
-streamlit run app/ui_streamlit.py
+uvicorn server.app:app --reload
 ```
 
 ## Guidelines

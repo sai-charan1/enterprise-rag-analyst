@@ -1,0 +1,111 @@
+{
+  "threshold_tuned_on_dev": 0.28,
+  "dev_size": 36,
+  "test_size": 35,
+  "test": {
+    "hybrid": {
+      "answerable": 27,
+      "unanswerable": 8,
+      "hit_at_1": 0.963,
+      "hit_at_3": 1.0,
+      "mrr": 0.981,
+      "answer_accuracy": 0.815,
+      "answer_accuracy_by_kind": {
+        "direct": "19/21",
+        "paraphrase": "2/4",
+        "typo": "1/2"
+      },
+      "correct_refusals": "5/8",
+      "refusal_recall": 0.625,
+      "wrongly_refused": "4/27",
+      "overall": 0.771
+    },
+    "keyword": {
+      "answerable": 27,
+      "unanswerable": 8,
+      "hit_at_1": 0.926,
+      "hit_at_3": 1.0,
+      "mrr": 0.963,
+      "answer_accuracy": 0.778,
+      "answer_accuracy_by_kind": {
+        "direct": "19/21",
+        "paraphrase": "2/4",
+        "typo": "0/2"
+      },
+      "correct_refusals": "5/8",
+      "refusal_recall": 0.625,
+      "wrongly_refused": "5/27",
+      "overall": 0.743
+    },
+    "fuzzy": {
+      "answerable": 27,
+      "unanswerable": 8,
+      "hit_at_1": 0.889,
+      "hit_at_3": 1.0,
+      "mrr": 0.944,
+      "answer_accuracy": 0.815,
+      "answer_accuracy_by_kind": {
+        "direct": "19/21",
+        "paraphrase": "2/4",
+        "typo": "1/2"
+      },
+      "correct_refusals": "5/8",
+      "refusal_recall": 0.625,
+      "wrongly_refused": "4/27",
+      "overall": 0.771
+    }
+  },
+  "dev": {
+    "hybrid": {
+      "answerable": 28,
+      "unanswerable": 8,
+      "hit_at_1": 0.893,
+      "hit_at_3": 1.0,
+      "mrr": 0.94,
+      "answer_accuracy": 0.821,
+      "answer_accuracy_by_kind": {
+        "direct": "21/22",
+        "paraphrase": "1/4",
+        "typo": "1/2"
+      },
+      "correct_refusals": "6/8",
+      "refusal_recall": 0.75,
+      "wrongly_refused": "4/28",
+      "overall": 0.806
+    },
+    "keyword": {
+      "answerable": 28,
+      "unanswerable": 8,
+      "hit_at_1": 0.857,
+      "hit_at_3": 0.964,
+      "mrr": 0.914,
+      "answer_accuracy": 0.786,
+      "answer_accuracy_by_kind": {
+        "direct": "21/22",
+        "paraphrase": "1/4",
+        "typo": "0/2"
+      },
+      "correct_refusals": "6/8",
+      "refusal_recall": 0.75,
+      "wrongly_refused": "5/28",
+      "overall": 0.778
+    },
+    "fuzzy": {
+      "answerable": 28,
+      "unanswerable": 8,
+      "hit_at_1": 0.893,
+      "hit_at_3": 1.0,
+      "mrr": 0.94,
+      "answer_accuracy": 0.821,
+      "answer_accuracy_by_kind": {
+        "direct": "21/22",
+        "paraphrase": "1/4",
+        "typo": "1/2"
+      },
+      "correct_refusals": "6/8",
+      "refusal_recall": 0.75,
+      "wrongly_refused": "4/28",
+      "overall": 0.806
+    }
+  }
+}

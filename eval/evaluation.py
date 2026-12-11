@@ -1,16 +1,17 @@
 # eval/evaluation.py
 import json
 import time
-from typing import List, Dict, Any
+from typing import Any
+
 import numpy as np
 
-from ingestion.retrieval import HybridRetriever
 from agents.supervisor_agent import generate_answer_with_context  # your helper
+from ingestion.retrieval import HybridRetriever
 
 
 def compute_hallucination_rate(
-    qa_spec: List[Dict[str, Any]], vectordb, docs, top_k: int = 5
-) -> Dict[str, Any]:
+    qa_spec: list[dict[str, Any]], vectordb, docs, top_k: int = 5
+) -> dict[str, Any]:
     """Hallucination rate over 10 questions (assignment requirement)"""
     retriever = HybridRetriever(vectordb, docs)
     hallucinated = 0
@@ -37,7 +38,7 @@ def compute_hallucination_rate(
             
             if bad_sources or missing_terms:
                 hallucinated += 1
-        except:
+        except (ValueError, KeyError, TypeError):
             hallucinated += 1  # JSON parse fail = hallucinated
         
         total += 1
@@ -50,8 +51,8 @@ def compute_hallucination_rate(
 
 
 def retrieval_precision_recall(
-    qa_pairs: List[Dict[str, Any]], vectordb, docs, top_k: int = 5
-) -> Dict[str, Any]:
+    qa_pairs: list[dict[str, Any]], vectordb, docs, top_k: int = 5
+) -> dict[str, Any]:
     """Retrieval precision/recall from labeled QA pairs"""
     retriever = HybridRetriever(vectordb, docs)
     precisions, recalls = [], []
@@ -78,7 +79,7 @@ def retrieval_precision_recall(
     }
 
 
-def measure_latency(questions: List[str], vectordb, docs) -> Dict[str, Any]:
+def measure_latency(questions: list[str], vectordb, docs) -> dict[str, Any]:
     """Average latency over questions"""
     retriever = HybridRetriever(vectordb, docs)
     times = []

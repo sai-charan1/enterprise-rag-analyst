@@ -1,0 +1,56 @@
+# Generated from eval/questions.json (answerable questions only)
+{"id": "a01", "question": "How many days of annual leave do I get?", "expected_sources": ["leave_policy.pdf"], "required_terms": ["24 days"], "tags": ["direct"]}
+{"id": "a02", "question": "How many unused leave days can I carry over?", "expected_sources": ["leave_policy.pdf"], "required_terms": ["5 unused days"], "tags": ["direct"]}
+{"id": "a03", "question": "How much notice is needed for leave longer than 5 days?", "expected_sources": ["leave_policy.pdf"], "required_terms": ["14 days"], "tags": ["direct"]}
+{"id": "a04", "question": "How many public holidays are there per year?", "expected_sources": ["leave_policy.pdf"], "required_terms": ["10 days"], "tags": ["direct"]}
+{"id": "a05", "question": "How many sick days do I get per year?", "expected_sources": ["leave_policy.pdf"], "required_terms": ["10 days"], "tags": ["direct"]}
+{"id": "a06", "question": "When is a medical note required for sick leave?", "expected_sources": ["leave_policy.pdf"], "required_terms": ["3 consecutive days"], "tags": ["direct"]}
+{"id": "a07", "question": "How long is parental leave?", "expected_sources": ["leave_policy.pdf"], "required_terms": ["16 weeks"], "tags": ["direct"]}
+{"id": "a08", "question": "How long can unpaid leave last?", "expected_sources": ["leave_policy.pdf"], "required_terms": ["3 months"], "tags": ["direct"]}
+{"id": "a09", "question": "How often must passwords be changed?", "expected_sources": ["it_security_policy.pdf"], "required_terms": ["90 days"], "tags": ["direct"]}
+{"id": "a10", "question": "What is the minimum password length?", "expected_sources": ["it_security_policy.pdf"], "required_terms": ["12 characters"], "tags": ["direct"]}
+{"id": "a11", "question": "How fast must a lost laptop be reported?", "expected_sources": ["it_security_policy.pdf"], "required_terms": ["2 hours"], "tags": ["direct"]}
+{"id": "a12", "question": "Where should phishing emails be forwarded?", "expected_sources": ["it_security_policy.pdf"], "required_terms": ["security@acme.example"], "tags": ["direct"]}
+{"id": "a13", "question": "Is multi-factor authentication required for remote access?", "expected_sources": ["it_security_policy.pdf"], "required_terms": ["mandatory"], "tags": ["direct"]}
+{"id": "a14", "question": "Who must approve installing new software?", "expected_sources": ["it_security_policy.pdf"], "required_terms": ["IT department"], "tags": ["direct"]}
+{"id": "a15", "question": "Do USB storage devices need to be encrypted?", "expected_sources": ["it_security_policy.pdf"], "required_terms": ["encrypted"], "tags": ["direct"]}
+{"id": "a16", "question": "How long are backups kept?", "expected_sources": ["it_security_policy.pdf"], "required_terms": ["35 days"], "tags": ["direct"]}
+{"id": "a17", "question": "How quickly must a severity 1 incident be acknowledged?", "expected_sources": ["it_security_policy.pdf"], "required_terms": ["15 minutes"], "tags": ["direct"]}
+{"id": "a18", "question": "What are the data classification levels?", "expected_sources": ["it_security_policy.pdf"], "required_terms": ["restricted"], "tags": ["direct"]}
+{"id": "a19", "question": "What is the daily meal reimbursement limit?", "expected_sources": ["expense_policy.pdf"], "required_terms": ["40 dollars"], "tags": ["direct"]}
+{"id": "a20", "question": "When can I book premium economy flights?", "expected_sources": ["expense_policy.pdf"], "required_terms": ["6 hours"], "tags": ["direct"]}
+{"id": "a21", "question": "When must expense reports be submitted?", "expected_sources": ["expense_policy.pdf"], "required_terms": ["30 days"], "tags": ["direct"]}
+{"id": "a22", "question": "What is the hotel reimbursement limit per night?", "expected_sources": ["expense_policy.pdf"], "required_terms": ["180 dollars"], "tags": ["direct"]}
+{"id": "a23", "question": "Above what amount are receipts required?", "expected_sources": ["expense_policy.pdf"], "required_terms": ["25 dollars"], "tags": ["direct"]}
+{"id": "a24", "question": "What is the client entertainment limit per person?", "expected_sources": ["expense_policy.pdf"], "required_terms": ["75 dollars"], "tags": ["direct"]}
+{"id": "a25", "question": "What is the mileage reimbursement rate?", "expected_sources": ["expense_policy.pdf"], "required_terms": ["0.60 dollars"], "tags": ["direct"]}
+{"id": "a26", "question": "How many days per week do employees work in the office?", "expected_sources": ["remote_work_policy.pdf"], "required_terms": ["3 days"], "tags": ["direct"]}
+{"id": "a27", "question": "What are the core hours?", "expected_sources": ["remote_work_policy.pdf"], "required_terms": ["10:00 to 15:00"], "tags": ["direct"]}
+{"id": "a28", "question": "How much is the home office stipend?", "expected_sources": ["remote_work_policy.pdf"], "required_terms": ["500 dollars"], "tags": ["direct"]}
+{"id": "a29", "question": "How much is the monthly internet allowance?", "expected_sources": ["remote_work_policy.pdf"], "required_terms": ["40 dollars"], "tags": ["direct"]}
+{"id": "a30", "question": "How many days per year can I work from another country?", "expected_sources": ["remote_work_policy.pdf"], "required_terms": ["20 days"], "tags": ["direct"]}
+{"id": "a31", "question": "When must company equipment be returned?", "expected_sources": ["remote_work_policy.pdf"], "required_terms": ["14 days"], "tags": ["direct"]}
+{"id": "a32", "question": "How quickly is a new laptop provisioned?", "expected_sources": ["onboarding_guide.pdf"], "required_terms": ["2 working days"], "tags": ["direct"]}
+{"id": "a33", "question": "How long does a new hire have a buddy?", "expected_sources": ["onboarding_guide.pdf"], "required_terms": ["6 weeks"], "tags": ["direct"]}
+{"id": "a34", "question": "When must the mandatory training be completed?", "expected_sources": ["onboarding_guide.pdf"], "required_terms": ["2 weeks"], "tags": ["direct"]}
+{"id": "a35", "question": "When must benefits enrollment be finished?", "expected_sources": ["onboarding_guide.pdf"], "required_terms": ["30 days"], "tags": ["direct"]}
+{"id": "a36", "question": "How long is the probation period?", "expected_sources": ["onboarding_guide.pdf"], "required_terms": ["3 months"], "tags": ["direct"]}
+{"id": "a37", "question": "When is the IT setup session on the first day?", "expected_sources": ["onboarding_guide.pdf"], "required_terms": ["11:00"], "tags": ["direct"]}
+{"id": "a38", "question": "What share of the health insurance premium does the company pay?", "expected_sources": ["benefits_guide.pdf"], "required_terms": ["80 percent"], "tags": ["direct"]}
+{"id": "a39", "question": "Up to what percent does the retirement plan match?", "expected_sources": ["benefits_guide.pdf"], "required_terms": ["4 percent"], "tags": ["direct"]}
+{"id": "a40", "question": "How large is the yearly learning budget?", "expected_sources": ["benefits_guide.pdf"], "required_terms": ["1,200 dollars"], "tags": ["direct"]}
+{"id": "a41", "question": "How much is the wellness allowance?", "expected_sources": ["benefits_guide.pdf"], "required_terms": ["25 dollars"], "tags": ["direct"]}
+{"id": "a42", "question": "How much is the employee referral bonus?", "expected_sources": ["benefits_guide.pdf"], "required_terms": ["2,000 dollars"], "tags": ["direct"]}
+{"id": "a43", "question": "How long do stock options take to vest?", "expected_sources": ["benefits_guide.pdf"], "required_terms": ["4 years"], "tags": ["direct"]}
+{"id": "a44", "question": "How many days of anual leav do I get?", "expected_sources": ["leave_policy.pdf"], "required_terms": ["24 days"], "tags": ["typo"]}
+{"id": "a45", "question": "how often must passwrods be chnaged", "expected_sources": ["it_security_policy.pdf"], "required_terms": ["90 days"], "tags": ["typo"]}
+{"id": "a46", "question": "equipement return deadline", "expected_sources": ["remote_work_policy.pdf"], "required_terms": ["14 days"], "tags": ["typo"]}
+{"id": "a47", "question": "Parental leaves duration", "expected_sources": ["leave_policy.pdf"], "required_terms": ["16 weeks"], "tags": ["typo"]}
+{"id": "a48", "question": "Which expenses need receipts?", "expected_sources": ["expense_policy.pdf"], "required_terms": ["25 dollars"], "tags": ["paraphrase"]}
+{"id": "a49", "question": "How much does the company contribute to my pension?", "expected_sources": ["benefits_guide.pdf"], "required_terms": ["4 percent"], "tags": ["paraphrase"]}
+{"id": "a50", "question": "Can I work from abroad and for how long?", "expected_sources": ["remote_work_policy.pdf"], "required_terms": ["20 days"], "tags": ["paraphrase"]}
+{"id": "a51", "question": "What do I get back for meals on business trips?", "expected_sources": ["expense_policy.pdf"], "required_terms": ["40 dollars"], "tags": ["paraphrase"]}
+{"id": "a52", "question": "What is the budget for training courses?", "expected_sources": ["benefits_guide.pdf"], "required_terms": ["1,200 dollars"], "tags": ["paraphrase"]}
+{"id": "a53", "question": "How long until my new laptop arrives?", "expected_sources": ["onboarding_guide.pdf"], "required_terms": ["2 working days"], "tags": ["paraphrase"]}
+{"id": "a54", "question": "How long is the trial period for new employees?", "expected_sources": ["onboarding_guide.pdf"], "required_terms": ["3 months"], "tags": ["paraphrase"]}
+{"id": "a55", "question": "How many days off do I get for a death in the family?", "expected_sources": ["leave_policy.pdf"], "required_terms": ["5 days"], "tags": ["paraphrase"]}

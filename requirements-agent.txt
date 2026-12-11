@@ -1,0 +1,12 @@
+# Optional Azure OpenAI multi-agent pipeline (agents/, ingestion/). Not used by the web app.
+python-dotenv
+deepagents
+langchain-openai
+langchain-community
+langchain-text-splitters
+chromadb
+rank-bm25
+numpy
+langchain-chroma
+langchain-huggingface
+sentence-transformers

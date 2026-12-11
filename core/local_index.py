@@ -62,7 +62,8 @@ def read_pdf(path_or_file, name: str | None = None) -> list[tuple[int, str]]:
 
 
 def split_text(text: str, max_chars: int = 260, overlap_sentences: int = 1) -> list[str]:
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n{2,}", text) if s.strip()]
+    # PDF text wraps lines mid-sentence, so collapse every run of whitespace inside a sentence
+    sentences = [" ".join(s.split()) for s in re.split(r"(?<=[.!?])\s+|\n{2,}", text) if s.strip()]
     chunks: list[str] = []
     cur: list[str] = []
     size = 0
