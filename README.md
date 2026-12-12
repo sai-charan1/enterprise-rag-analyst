@@ -80,4 +80,4 @@ python e2e/run_ui.py http://127.0.0.1:8000 e2e/out   # browser test, saves scree
 
 ## Optional: Azure OpenAI agent mode
 
-`agents/`, `ingestion/` and `prompts/` hold an earlier multi-agent pipeline (DeepAgents supervisor over Chroma with Azure OpenAI). It is not wired into the web app and was not re-tested in this version. Dependencies are in `requirements-agent.txt`.
+`agents/`, `ingestion/` and `prompts/` hold an earlier multi-agent pipeline (DeepAgents supervisor over Chroma with Azure OpenAI). It is a separate path that needs Azure OpenAI credentials, is not wired into the web app, and is not part of the test suite. Dependencies are in `requirements-agent.txt`.
