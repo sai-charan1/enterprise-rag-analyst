@@ -2,6 +2,7 @@ import pytest
 
 pytest.importorskip("wordllama")
 
+from core import semantic
 from core.semantic import SemanticIndex
 
 
@@ -21,3 +22,19 @@ def test_finds_meaning_without_shared_words(idx):
 def test_refuses_an_unrelated_question_and_an_empty_index(idx):
     assert idx.answer_semantic("Who won the football match yesterday?").missing
     assert SemanticIndex().answer_semantic("anything").missing
+
+
+def test_a_model_that_does_not_load_turns_the_mode_off(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from server.app import create_app
+
+    def broken():
+        raise AttributeError("incompatible version")
+
+    monkeypatch.setattr(semantic, "_model", broken)
+    semantic.available.cache_clear()
+    try:
+        assert "semantic" not in TestClient(create_app(tmp_path / "t.sqlite3")).get("/api/health").json()["modes"]
+    finally:
+        semantic.available.cache_clear()

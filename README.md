@@ -111,7 +111,7 @@ The AI answers have been tested only against a local fake server. `python -m eva
 ```bash
 pip install -r requirements-dev.txt
 ruff check core server eval tests e2e
-pytest -q                                   # 42 tests: retrieval, ingestion, API, streaming, citation checks
+pytest -q                                   # 43 tests: retrieval, ingestion, API, streaming, citation checks
 python -m eval.benchmark                    # retrieval benchmark
 python e2e/run_ui.py http://127.0.0.1:8000 e2e/out   # browser test, saves screenshots
 ```

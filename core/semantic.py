@@ -23,15 +23,24 @@ NOT_FOUND = "The indexed documents do not contain this information."
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
 
-def available() -> bool:
-    return importlib.util.find_spec("wordllama") is not None
-
-
 @lru_cache(maxsize=1)
 def _model():
     from wordllama import WordLlama
 
     return WordLlama.load()
+
+
+@lru_cache(maxsize=1)
+def available() -> bool:
+    """True if the model is installed and loads. A broken optional model must not break the app."""
+    if importlib.util.find_spec("wordllama") is None:
+        return False
+    try:
+        _model()
+    except Exception:  # noqa: BLE001 - missing file, no network, incompatible version
+        logger.warning("semantic search is off because the embedding model did not load", exc_info=True)
+        return False
+    return True
 
 
 def embed(texts: list[str]):
