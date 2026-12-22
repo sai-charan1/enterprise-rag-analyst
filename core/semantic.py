@@ -37,7 +37,7 @@ def available() -> bool:
         return False
     try:
         _model()
-    except Exception:  # noqa: BLE001 - missing file, no network, incompatible version
+    except Exception:  # missing file, no network, incompatible version
         logger.warning("semantic search is off because the embedding model did not load", exc_info=True)
         return False
     return True
