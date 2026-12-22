@@ -1,0 +1,398 @@
+[
+ {
+  "id": "p01",
+  "question": "What share of my medical cover does the employer pay?",
+  "source": "benefits_guide.pdf",
+  "page": 1,
+  "answer_term": "80 percent",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p02",
+  "question": "How much of my family's medical cover is paid for?",
+  "source": "benefits_guide.pdf",
+  "page": 1,
+  "answer_term": "50 percent",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p03",
+  "question": "How much money can I spend on classes each year?",
+  "source": "benefits_guide.pdf",
+  "page": 1,
+  "answer_term": "1,200 dollars",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p04",
+  "question": "Does the firm help pay for keeping fit?",
+  "source": "benefits_guide.pdf",
+  "page": 2,
+  "answer_term": "25 dollars",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p05",
+  "question": "What do I earn for recommending a friend who gets a job here?",
+  "source": "benefits_guide.pdf",
+  "page": 2,
+  "answer_term": "2,000 dollars",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p06",
+  "question": "When do my shares become fully mine?",
+  "source": "benefits_guide.pdf",
+  "page": 2,
+  "answer_term": "4 years",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p07",
+  "question": "What is the daily food limit on a work trip?",
+  "source": "expense_policy.pdf",
+  "page": 1,
+  "answer_term": "40 dollars",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p08",
+  "question": "When can I fly in a better seat than economy?",
+  "source": "expense_policy.pdf",
+  "page": 1,
+  "answer_term": "6 hours",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p09",
+  "question": "What is the deadline to claim money back?",
+  "source": "expense_policy.pdf",
+  "page": 1,
+  "answer_term": "30 days",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p10",
+  "question": "How much can I spend on accommodation each night?",
+  "source": "expense_policy.pdf",
+  "page": 2,
+  "answer_term": "180 dollars",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p11",
+  "question": "What is the limit for taking a customer out to dinner?",
+  "source": "expense_policy.pdf",
+  "page": 2,
+  "answer_term": "75 dollars",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p12",
+  "question": "What do I get back for driving my own car?",
+  "source": "expense_policy.pdf",
+  "page": 2,
+  "answer_term": "0.60 dollars",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p13",
+  "question": "How strong does my login secret need to be?",
+  "source": "it_security_policy.pdf",
+  "page": 1,
+  "answer_term": "12 characters",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p14",
+  "question": "My computer was taken, how fast do I have to tell someone?",
+  "source": "it_security_policy.pdf",
+  "page": 1,
+  "answer_term": "2 hours",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p15",
+  "question": "Where do I send a suspicious message?",
+  "source": "it_security_policy.pdf",
+  "page": 1,
+  "answer_term": "security@acme.example",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p16",
+  "question": "How long are copies of our data stored?",
+  "source": "it_security_policy.pdf",
+  "page": 2,
+  "answer_term": "35 days",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p17",
+  "question": "How quickly must we respond to the most serious outage?",
+  "source": "it_security_policy.pdf",
+  "page": 2,
+  "answer_term": "15 minutes",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p18",
+  "question": "How much vacation time do I have?",
+  "source": "leave_policy.pdf",
+  "page": 1,
+  "answer_term": "24 days",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p19",
+  "question": "Can I roll over holiday I did not take?",
+  "source": "leave_policy.pdf",
+  "page": 1,
+  "answer_term": "5 unused days",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p20",
+  "question": "How early must I ask for a two week vacation?",
+  "source": "leave_policy.pdf",
+  "page": 1,
+  "answer_term": "14 days",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p21",
+  "question": "How many national holidays do we get?",
+  "source": "leave_policy.pdf",
+  "page": 1,
+  "answer_term": "10 days",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p22",
+  "question": "When do I need a doctor's certificate?",
+  "source": "leave_policy.pdf",
+  "page": 2,
+  "answer_term": "3 consecutive days",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p23",
+  "question": "How much time off do new mothers and fathers get?",
+  "source": "leave_policy.pdf",
+  "page": 2,
+  "answer_term": "16 weeks",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p24",
+  "question": "What is the longest break I can take without salary?",
+  "source": "leave_policy.pdf",
+  "page": 2,
+  "answer_term": "3 months",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p25",
+  "question": "How many days can I be ill each year?",
+  "source": "leave_policy.pdf",
+  "page": 2,
+  "answer_term": "10 days",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p26",
+  "question": "When will I receive my computer after joining?",
+  "source": "onboarding_guide.pdf",
+  "page": 1,
+  "answer_term": "2 working days",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p27",
+  "question": "How long does someone help me settle in?",
+  "source": "onboarding_guide.pdf",
+  "page": 1,
+  "answer_term": "6 weeks",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p28",
+  "question": "By when must I finish the required courses?",
+  "source": "onboarding_guide.pdf",
+  "page": 1,
+  "answer_term": "first 2 weeks",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p29",
+  "question": "What is the last date to sign up for insurance?",
+  "source": "onboarding_guide.pdf",
+  "page": 1,
+  "answer_term": "30 days",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p30",
+  "question": "When does my very first morning begin?",
+  "source": "onboarding_guide.pdf",
+  "page": 2,
+  "answer_term": "9:30",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p31",
+  "question": "When do managers check how new people are performing?",
+  "source": "onboarding_guide.pdf",
+  "page": 2,
+  "answer_term": "30, 60 and 90 days",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p32",
+  "question": "How often do I have to come to the workplace?",
+  "source": "remote_work_policy.pdf",
+  "page": 1,
+  "answer_term": "3 days",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p33",
+  "question": "Which times of day must everyone be available?",
+  "source": "remote_work_policy.pdf",
+  "page": 1,
+  "answer_term": "10:00 to 15:00",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p34",
+  "question": "Is there money for a desk and chair at my house?",
+  "source": "remote_work_policy.pdf",
+  "page": 1,
+  "answer_term": "500 dollars",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "p35",
+  "question": "Will you pay for my broadband?",
+  "source": "remote_work_policy.pdf",
+  "page": 1,
+  "answer_term": "40 dollars",
+  "kind": "paraphrase",
+  "split": "dev"
+ },
+ {
+  "id": "p36",
+  "question": "If I quit, when do I hand back my computer?",
+  "source": "remote_work_policy.pdf",
+  "page": 2,
+  "answer_term": "14 days",
+  "kind": "paraphrase",
+  "split": "test"
+ },
+ {
+  "id": "n01",
+  "question": "Is there a free lunch on Fridays?",
+  "kind": "unanswerable",
+  "split": "dev"
+ },
+ {
+  "id": "n02",
+  "question": "What is the overtime pay rate?",
+  "kind": "unanswerable",
+  "split": "test"
+ },
+ {
+  "id": "n03",
+  "question": "Do we have a company choir or sports team?",
+  "kind": "unanswerable",
+  "split": "dev"
+ },
+ {
+  "id": "n04",
+  "question": "Which bank handles payroll?",
+  "kind": "unanswerable",
+  "split": "test"
+ },
+ {
+  "id": "n05",
+  "question": "How many people work at the company?",
+  "kind": "unanswerable",
+  "split": "dev"
+ },
+ {
+  "id": "n06",
+  "question": "Can I bring my children to work?",
+  "kind": "unanswerable",
+  "split": "test"
+ },
+ {
+  "id": "n07",
+  "question": "What is the notice period for resigning?",
+  "kind": "unanswerable",
+  "split": "dev"
+ },
+ {
+  "id": "n08",
+  "question": "Who won the employee of the year award?",
+  "kind": "unanswerable",
+  "split": "test"
+ },
+ {
+  "id": "n09",
+  "question": "Is there an electric car charging point?",
+  "kind": "unanswerable",
+  "split": "dev"
+ },
+ {
+  "id": "n10",
+  "question": "What time does the building close?",
+  "kind": "unanswerable",
+  "split": "test"
+ },
+ {
+  "id": "n11",
+  "question": "Do we get a birthday day off?",
+  "kind": "unanswerable",
+  "split": "dev"
+ },
+ {
+  "id": "n12",
+  "question": "What is the wifi password for guests?",
+  "kind": "unanswerable",
+  "split": "test"
+ }
+]
