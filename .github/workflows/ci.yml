@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, docqa-3]
   pull_request:
 
 jobs:
@@ -12,11 +12,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r requirements-dev.txt -r requirements-semantic.txt
       - run: ruff check core server eval tests e2e
       - run: pytest -q
       - name: Retrieval benchmark
-        run: python -m eval.benchmark
+        run: python -m eval.benchmark && python -m eval.semantic_benchmark
 
   frontend-and-e2e:
     runs-on: ubuntu-latest
@@ -34,6 +34,12 @@ jobs:
           DOCQA_DB=/tmp/e2e.db uvicorn server.app:app --port 8010 &
           sleep 4
           python e2e/run_ui.py http://127.0.0.1:8010 e2e/out
+      - name: Browser end-to-end, streamed AI answer from a fake model
+        run: |
+          python tests/fake_llm.py 8099 &
+          DOCQA_DB=/tmp/ai.db DOCQA_LLM_URL=http://127.0.0.1:8099/v1/chat/completions DOCQA_LLM_MODEL=fake uvicorn server.app:app --port 8011 &
+          sleep 4
+          python e2e/run_ai.py http://127.0.0.1:8011 e2e/out
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: e2e-screenshots, path: e2e/out }

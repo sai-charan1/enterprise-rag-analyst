@@ -3,6 +3,8 @@ import { ArrowUp, BookOpen, ChevronDown, FileText, SearchX, ThumbsDown, ThumbsUp
 import { ConfidenceMeter, Highlight } from './ui.jsx'
 
 const MODES = [
+  { id: 'ai', label: 'AI answer', hint: 'A language model writes the answer and cites passages. Citations are checked.' },
+  { id: 'semantic', label: 'Semantic', hint: 'Also matches meaning, not only words.' },
   { id: 'hybrid', label: 'Hybrid', hint: 'Exact words plus fuzzy matching. Best default.' },
   { id: 'keyword', label: 'Keyword', hint: 'Exact word matching (BM25).' },
   { id: 'fuzzy', label: 'Fuzzy', hint: 'Tolerates typos and word variants.' },
@@ -15,7 +17,7 @@ const EXAMPLES = [
   'What is the dental insurance deductible?',
 ]
 
-export default function AskPanel({ hasDocs, hasSamples, onSamples, onAsk, result, loading, mode, setMode, onFeedback, busy }) {
+export default function AskPanel({ hasDocs, hasSamples, onSamples, onAsk, result, loading, mode, setMode, onFeedback, busy, server, partial }) {
   const [q, setQ] = useState('')
   const ref = useRef(null)
   useEffect(() => { ref.current?.focus() }, [])
@@ -44,7 +46,7 @@ export default function AskPanel({ hasDocs, hasSamples, onSamples, onAsk, result
           aria-label="Question" className="w-full resize-none bg-transparent px-2 py-1 text-base placeholder:text-slate-400 focus:outline-none" />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800" role="radiogroup" aria-label="Retrieval mode">
-            {MODES.map((m) => (
+            {MODES.filter((m) => (m.id === 'ai' ? server.ai : server.modes.includes(m.id))).map((m) => (
               <button key={m.id} role="radio" aria-checked={mode === m.id} title={m.hint} onClick={() => setMode(m.id)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${mode === m.id ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'}`}>{m.label}</button>
             ))}
@@ -73,10 +75,27 @@ export default function AskPanel({ hasDocs, hasSamples, onSamples, onAsk, result
         </div>
       )}
 
-      {loading && <Skeleton />}
+      {loading && (partial && !'NOT_FOUND'.startsWith(partial.trim().slice(0, 9)) ? <Writing text={partial} /> : <Skeleton />)}
       {result && !loading && <Result r={result} onFeedback={onFeedback} />}
     </div>
   )
+}
+
+function Writing({ text }) {
+  return (
+    <div className="card border-l-4 border-l-brand-500 p-6" data-testid="writing" aria-busy="true">
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">Writing. Citations not checked yet</p>
+      <p className="mt-3 text-lg font-medium leading-relaxed">{text}</p>
+    </div>
+  )
+}
+
+function Cited({ text, count }) {
+  return text.split(/(\[\d+\])/).map((part, i) => {
+    const n = Number(part.match(/^\[(\d+)\]$/)?.[1])
+    if (!n || n > count) return part
+    return <a key={i} href={`#passage-${n}`} aria-label={`Go to passage ${n}`} data-testid="cite" className="mx-0.5 inline-grid h-5 min-w-5 place-items-center rounded-md bg-brand-50 px-1 align-middle text-xs font-bold text-brand-700 hover:bg-brand-100 dark:bg-brand-600/20 dark:text-brand-100">{n}</a>
+  })
 }
 
 function Skeleton() {
@@ -101,7 +120,9 @@ function Result({ r, onFeedback }) {
             {refused ? <><SearchX className="h-4 w-4 text-amber-600" /><span className="text-amber-700 dark:text-amber-400">Not found in your documents</span></>
               : <><BookOpen className="h-4 w-4 text-emerald-600" /><span className="text-emerald-700 dark:text-emerald-400">Answer</span></>}
           </div>
-          <p className="mt-3 text-lg font-medium leading-relaxed" data-testid="answer">{r.answer}</p>
+          <p className="mt-3 text-lg font-medium leading-relaxed" data-testid="answer"><Cited text={r.answer} count={r.mode === 'ai' ? r.evidence.length : 0} /></p>
+          {r.fallback && <p className="mt-2 text-sm text-slate-600 dark:text-slate-400" data-testid="fallback">Showing the best matching sentence instead of a written answer: {r.fallback}.</p>}
+          {r.problems?.length > 0 && <ul className="mt-3 list-disc rounded-xl border border-amber-300 bg-amber-50 py-2 pl-8 pr-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100" data-testid="problems">{r.problems.map((p) => <li key={p}>Check this: {p}</li>)}</ul>}
           {refused && <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">DocQA only answers from what is in your files. Try different words, switch to Fuzzy mode, or upload the document that covers this.</p>}
           {r.citation && (
             <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-brand-100 bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-700 dark:border-brand-600/30 dark:bg-brand-600/15 dark:text-brand-100" data-testid="citation">
@@ -133,7 +154,7 @@ function Result({ r, onFeedback }) {
           {open && (
             <ol className="space-y-3">
               {r.evidence.map((e, i) => (
-                <li key={i} className="card p-4" data-testid="evidence">
+                <li key={i} id={`passage-${i + 1}`} className="card scroll-mt-4 p-4 target:ring-2 target:ring-brand-500" data-testid="evidence">
                   <div className="mb-2 flex items-center justify-between text-xs">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200"><span className="grid h-5 w-5 place-items-center rounded-full bg-slate-100 text-[10px] dark:bg-slate-800">{i + 1}</span>{e.source} · p.{e.page}</span>
                     {e.matched.length > 0 && <span className="text-slate-500 dark:text-slate-400">matched: {e.matched.join(', ')}</span>}

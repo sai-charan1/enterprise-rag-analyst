@@ -33,6 +33,9 @@ export default function App() {
   const [drawer, setDrawer] = useState(false)
   const [toasts, setToasts] = useState([])
 
+  const [server, setServer] = useState({ modes: [], ai: false })
+  const [partial, setPartial] = useState('')
+
   const toast = useCallback((text, kind = 'ok') => setToasts((t) => [...t, { id: Math.random(), text, kind }]), [])
   const dismiss = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), [])
   const fail = useCallback((e) => toast(e.message || 'Something went wrong', 'error'), [toast])
@@ -50,7 +53,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    api.health().then((h) => (h.auth_required ? setNeedsToken(true) : loadWorkspaces())).catch(fail)
+    api.health().then((h) => { setServer(h); if (h.ai) setMode('ai'); return h.auth_required ? setNeedsToken(true) : loadWorkspaces() }).catch(fail)
   }, [loadWorkspaces, fail])
 
   const refresh = useCallback(async (id) => {
@@ -80,8 +83,10 @@ export default function App() {
   }
 
   const ask = async (question) => {
-    setTab('ask'); setLoading(true)
-    try { const r = await api.ask(wid, question, mode); setResult(r); await refresh(wid) }
+    setTab('ask'); setLoading(true); setPartial('')
+    try {
+      const r = mode === 'ai' ? await api.askStream(wid, question, (t) => setPartial((p) => p + t)) : await api.ask(wid, question, mode)
+      setResult(r); await refresh(wid) }
     catch (e) { fail(e) } finally { setLoading(false) }
   }
   const feedback = async (r, value) => {
@@ -126,7 +131,7 @@ export default function App() {
           </button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-8 sm:px-6">
-          {tab === 'ask' && <AskPanel hasDocs={documents.length > 0} hasSamples={hasSamples} onSamples={samples} onAsk={ask} result={result} loading={loading} mode={mode} setMode={setMode} onFeedback={feedback} busy={busy} />}
+          {tab === 'ask' && <AskPanel hasDocs={documents.length > 0} hasSamples={hasSamples} onSamples={samples} onAsk={ask} result={result} loading={loading} mode={mode} setMode={setMode} server={server} partial={partial} onFeedback={feedback} busy={busy} />}
           {tab === 'history' && <History items={history} onReask={ask} />}
           {tab === 'insights' && <Insights stats={stats} history={history} />}
         </div>

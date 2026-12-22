@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0
+- AI answers from any OpenAI-compatible model, streamed to the browser with clickable citations
+- Citation and number checks on every written answer, with a fallback to the extracted sentence
+- Semantic mode: WordLlama embeddings fused with BM25 and n-grams
+- 48 new evaluation questions, a semantic benchmark and an AI-answer benchmark
+
 ## [2.0.0] - 2026-12-11
 
 - New FastAPI + SQLite backend (workspaces, documents, query history, feedback, stats) with optional bearer-token auth

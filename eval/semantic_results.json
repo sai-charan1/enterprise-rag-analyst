@@ -1,0 +1,56 @@
+{
+  "settings": {
+    "embedding_weight": 0.5,
+    "meaning_share": 0.7,
+    "refuse_below": 0.38
+  },
+  "test": {
+    "hit1/direct": {
+      "n": 21,
+      "lexical": 21,
+      "semantic": 21
+    },
+    "hit1/typo": {
+      "n": 2,
+      "lexical": 1,
+      "semantic": 1
+    },
+    "hit1/paraphrase": {
+      "n": 22,
+      "lexical": 8,
+      "semantic": 8
+    },
+    "right/direct": {
+      "n": 21,
+      "lexical": 19,
+      "semantic": 20
+    },
+    "right/typo": {
+      "n": 2,
+      "lexical": 1,
+      "semantic": 1
+    },
+    "right/paraphrase": {
+      "n": 22,
+      "lexical": 2,
+      "semantic": 5
+    },
+    "right/unanswerable": {
+      "n": 14,
+      "lexical": 11,
+      "semantic": 13
+    }
+  },
+  "fixed": [
+    "a10",
+    "a50",
+    "a54",
+    "u04",
+    "u08",
+    "u16",
+    "p08"
+  ],
+  "broke": [
+    "u12"
+  ]
+}

@@ -1,18 +1,22 @@
 """FastAPI app: workspaces, document upload, question answering with citations, history and stats."""
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import time
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from core.hybrid import MODES, HybridIndex
+from core import semantic
+from core.generate import NOT_FOUND, GenerationError, Generator, check
+from core.hybrid import MODES, HybridAnswer
 from core.local_index import split_text
+from core.semantic import SemanticIndex
 
 from . import db
 from .ingest import IngestError, clean_name, read_pages
@@ -35,12 +39,19 @@ class FeedbackIn(BaseModel):
     value: int = Field(ge=-1, le=1)
 
 
-def create_app(db_path: str | Path | None = None) -> FastAPI:
+def sse(event: str, data: dict) -> str:
+    return f"event: {event}\ndata: {json.dumps(data)}\n\n"
+
+
+def create_app(db_path: str | Path | None = None, generator: Generator | None = None) -> FastAPI:
     path = Path(db_path or os.getenv("DOCQA_DB", ROOT / "data" / "docqa.sqlite3"))
     db.init(path)
     token = os.getenv("DOCQA_TOKEN", "")
-    app = FastAPI(title="Document Q&A", version="2.0.0")
-    cache: dict[int, tuple[int, HybridIndex]] = {}  # workspace id -> (chunk count, index)
+    app = FastAPI(title="Document Q&A", version="3.0.0")
+    generator = generator or Generator.from_env()
+    ai_daily_limit = int(os.getenv("DOCQA_AI_DAILY_LIMIT", "200"))
+    modes = [*MODES, *(["semantic"] if semantic.available() else [])]
+    cache: dict[int, tuple[int, SemanticIndex]] = {}  # workspace id -> (chunk count, index)
 
     def conn():
         c = db.connect(path)
@@ -60,14 +71,14 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             raise HTTPException(404, "workspace not found")
         return row
 
-    def index_for(c: sqlite3.Connection, wid: int) -> HybridIndex:
+    def index_for(c: sqlite3.Connection, wid: int) -> SemanticIndex:
         count = c.execute("SELECT COUNT(*) FROM chunks WHERE workspace_id = ?", (wid,)).fetchone()[0]
         last = c.execute("SELECT COALESCE(MAX(id), 0) FROM chunks WHERE workspace_id = ?", (wid,)).fetchone()[0]
         key = count * 1_000_003 + last
         hit = cache.get(wid)
         if hit and hit[0] == key:
             return hit[1]
-        idx = HybridIndex()
+        idx = SemanticIndex()
         pages: dict[tuple[str, int], list[str]] = {}
         for r in c.execute("SELECT source, page, text FROM chunks WHERE workspace_id = ? ORDER BY id", (wid,)):
             pages.setdefault((r["source"], r["page"]), []).append(r["text"])
@@ -101,7 +112,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "modes": list(MODES), "auth_required": bool(token)}
+        return {"status": "ok", "modes": modes, "ai": generator is not None, "auth_required": bool(token)}
 
     @app.get("/api/workspaces", dependencies=api)
     def list_workspaces(c: sqlite3.Connection = Depends(conn)):
@@ -174,27 +185,33 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.post("/api/workspaces/{wid}/ask", dependencies=api)
     def ask(wid: int, body: AskIn, c: sqlite3.Connection = Depends(conn)):
         workspace(c, wid)
-        if body.mode not in MODES:
-            raise HTTPException(422, f"mode must be one of {list(MODES)}")
+        if body.mode not in modes:
+            raise HTTPException(422, f"mode must be one of {modes}")
         idx = index_for(c, wid)
         if not idx.chunks:
             raise HTTPException(409, "this workspace has no documents yet")
         t0 = time.perf_counter()
-        a = idx.answer(body.question, top_k=body.top_k, mode=body.mode)
+        return finish(c, wid, body.question.strip(), find(idx, body.question, body.top_k, body.mode), t0)
+
+    def find(idx: SemanticIndex, question: str, top_k: int, mode: str) -> HybridAnswer:
+        return idx.answer_semantic(question, top_k) if mode == "semantic" else idx.answer(question, top_k=top_k, mode=mode)
+
+    def finish(c: sqlite3.Connection, wid: int, question: str, a: HybridAnswer, t0: float, **extra) -> dict:
+        """Log the query and build the response every ask endpoint returns."""
         latency = round((time.perf_counter() - t0) * 1000, 1)
         cur = c.execute(
             "INSERT INTO queries (workspace_id, question, answer, cited_source, cited_page, confidence, refused, mode, latency_ms) "
             "VALUES (?,?,?,?,?,?,?,?,?)",
-            (wid, body.question.strip(), a.text or a.answer, a.cited_source, a.cited_page, a.confidence, int(a.missing), body.mode, latency),
+            (wid, question, a.text or a.answer, a.cited_source, a.cited_page, a.confidence, int(a.missing), a.mode, latency),
         )
         c.commit()
         return {
             "id": cur.lastrowid,
-            "question": body.question.strip(),
+            "question": question,
             "answer": a.answer if a.missing else a.text,
             "refused": a.missing,
             "confidence": a.confidence,
-            "mode": body.mode,
+            "mode": a.mode,
             "latency_ms": latency,
             "citation": None if a.missing else {"source": a.cited_source, "page": a.cited_page},
             # same shape ragcheck expects, so `ragcheck run --url .../ask` works unchanged
@@ -205,7 +222,68 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 {"source": h.chunk.source, "page": h.chunk.page, "text": h.chunk.text, "score": h.score, "matched": h.matched}
                 for h in a.hits
             ],
+            **extra,
         }
+
+    @app.post("/api/workspaces/{wid}/ask/stream", dependencies=api)
+    def ask_stream(wid: int, body: AskIn, c: sqlite3.Connection = Depends(conn)):
+        """Server-sent events: `evidence`, then `token` for each piece of text, then one `done` with the checked answer.
+
+        If the model fails or its answer has no usable citation, `done` carries the extracted answer instead.
+        """
+        workspace(c, wid)
+        if generator is None:
+            raise HTTPException(503, "no language model is configured")
+        used = c.execute("SELECT COUNT(*) FROM queries WHERE mode = 'ai' AND created_at >= date('now')").fetchone()[0]
+        if used >= ai_daily_limit:
+            raise HTTPException(429, "the daily limit for AI answers is reached, the other modes still work")
+        idx = index_for(c, wid)
+        if not idx.chunks:
+            raise HTTPException(409, "this workspace has no documents yet")
+        question = body.question.strip()
+
+        def events():
+            # The request's connection may be closed before a stream ends, so use one that lives as long as it does.
+            db_conn = db.connect(path)
+            try:
+                t0 = time.perf_counter()
+                base = find(idx, question, max(body.top_k, 6), "semantic" if "semantic" in modes else "hybrid")
+                yield sse("evidence", {"passages": [{"source": h.chunk.source, "page": h.chunk.page} for h in base.hits]})
+                passages = [h.chunk.text for h in base.hits]
+                parts: list[str] = []
+                first_ms, fallback = None, None
+                try:
+                    if passages:
+                        for text in generator.stream(question, passages):
+                            first_ms = first_ms or round((time.perf_counter() - t0) * 1000, 1)
+                            parts.append(text)
+                            yield sse("token", {"text": text})
+                except GenerationError as exc:
+                    fallback = str(exc)
+                text = "".join(parts).strip()
+                refused = not fallback and (not passages or text.rstrip(".") == NOT_FOUND)
+                report = check(text, passages, question) if text and not refused and not fallback else {"cited": [], "problems": []}
+                if not fallback and not refused and not report["cited"]:
+                    fallback = "the written answer cited no passage"
+                if fallback:
+                    base.mode = "ai"
+                    result = finish(db_conn, wid, question, base, t0, fallback=fallback, problems=[], cited_passages=[], first_token_ms=first_ms)
+                elif refused:
+                    a = HybridAnswer(question, semantic.NOT_FOUND, base.confidence, base.hits, True, "ai")
+                    result = finish(db_conn, wid, question, a, t0, fallback=None, problems=[], cited_passages=[], first_token_ms=first_ms)
+                else:
+                    top = base.hits[report["cited"][0] - 1].chunk
+                    a = HybridAnswer(question, text, base.confidence, base.hits, False, "ai", base.corrected, base.matched,
+                                     text, top.source, top.page)
+                    result = finish(db_conn, wid, question, a, t0, fallback=None, problems=report["problems"],
+                                    cited_passages=report["cited"], first_token_ms=first_ms)
+                    chunks = [base.hits[n - 1].chunk for n in report["cited"]]
+                    result["citations"] = [{"source": k.source, "text": k.text} for k in chunks]
+                yield sse("done", result)
+            finally:
+                db_conn.close()
+
+        return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     @app.get("/api/workspaces/{wid}/history", dependencies=api)
     def history(wid: int, c: sqlite3.Connection = Depends(conn), limit: int = 50):

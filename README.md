@@ -1,8 +1,8 @@
 # DocQA: document Q&A with cited answers
 
-Upload PDF, TXT or MD files, ask questions in plain language, and get one short answer with the file and page it came from. When the documents do not contain the answer, it says so instead of guessing.
+Upload PDF, TXT or MD files, ask questions in plain language, and get a short answer with the file and page it came from. When it finds no good match it says so instead of guessing.
 
-FastAPI + SQLite backend, React UI, hybrid retrieval (BM25 + character n-grams, fused with reciprocal rank fusion). It runs with no API keys and no model downloads.
+FastAPI + SQLite backend, React UI, hybrid retrieval (BM25 + character n-grams, fused with reciprocal rank fusion). It runs with no API keys and no model downloads. Two upgrades are optional: semantic search, and answers written by an LLM, streamed as they are generated and then checked.
 
 ![Answer with citation](docs/screenshot-answer.png)
 
@@ -22,6 +22,28 @@ Or with Docker: `docker compose up --build`.
 |---|---|
 | `DOCQA_DB` | SQLite file path (default `data/docqa.sqlite3`) |
 | `DOCQA_TOKEN` | If set, the API requires `Authorization: Bearer <token>` and the UI asks for it |
+
+### Optional: semantic search
+
+`pip install -r requirements-semantic.txt` adds a Semantic mode. It fuses BM25, character n-grams and [WordLlama](https://github.com/dleemiller/WordLlama) embeddings (256 dimensions, CPU only). The tokenizer file is downloaded once on first use.
+
+### Optional: AI answers
+
+Works with any OpenAI-compatible endpoint:
+
+```bash
+export DOCQA_LLM_URL=https://api.groq.com/openai/v1/chat/completions
+export DOCQA_LLM_MODEL=llama-3.3-70b-versatile
+export DOCQA_LLM_API_KEY=...
+```
+
+* The top passages go to the model. The answer streams to the browser over server-sent events.
+* After the last token, code checks that every sentence cites a passage that exists and that every number appears in the passage it cites. Problems are shown next to the answer.
+* If the model fails, is cut off, or cites nothing, the app shows the extracted sentence instead and says why.
+* `DOCQA_AI_DAILY_LIMIT` (default 200) caps AI answers per day across the server.
+* Retrieved passages are sent to the endpoint you configure. The other modes send nothing anywhere.
+
+The checks do not prove an answer is right. A wrong claim with no number in it can still pass.
 
 Development: run `uvicorn` and `npm run dev` in `frontend/` (the dev server proxies `/api`).
 
@@ -61,19 +83,35 @@ Hybrid answer accuracy by question type (test): direct 19/21, paraphrase 2/4, ty
 
 The same cases also run through [ragcheck](https://github.com/sai-charan1/ragcheck) against the live API (`eval/ragcheck_cases.jsonl`): 45/55 pass over all answerable questions.
 
+### Semantic search
+
+Two more question files bring the total to 119: 36 paraphrases that avoid the documents' wording and 12 more unanswerable ones. They were committed before the semantic index was run on them. Settings are tuned on 60 dev questions. These are the 59 test questions (`python -m eval.semantic_benchmark`):
+
+| Right answers | Lexical | Semantic |
+|---|---|---|
+| Direct | 19/21 | 20/21 |
+| Typo | 1/2 | 1/2 |
+| Paraphrase | 2/22 | 5/22 |
+| Unanswerable (refused) | 11/14 | 13/14 |
+| **All** | **33/59** | **39/59** |
+
+Semantic search fixes 7 questions and breaks 1 (exact McNemar p = 0.07), so this is a likely gain, not a proven one. Paraphrases are still mostly wrong, and the right passage is ranked first for 8 of 22 in both modes. Averaged word vectors are not enough. A transformer encoder or reranker is the next step.
+
+The AI answers have been tested only against a local fake server. `python -m eval.ai_benchmark` measures them with a real model, and no result is claimed until that is run.
+
 ## Known limits
 
 - **Small, hand-written set.** 35 test questions, one author, one corpus. Treat the numbers as a regression check, not a general accuracy claim.
-- **No semantic matching.** Synonyms and paraphrases fail ("pension" vs "retirement" contributions). Paraphrase accuracy is 2/4 on test and 3/8 over all cases.
+- **The default mode has no semantic matching.** Synonyms and paraphrases fail ("pension" vs "retirement" contributions). Paraphrase accuracy is 2/4 on test and 3/8 over all cases.
 - **Refusal is lexical.** 3 of 8 unanswerable test questions still got an answer (for example about a company car or smoking policy), and some answerable ones, such as minimum password length, are refused because their wording overlaps too little with the text. A reranker, embeddings or an LLM verifier would be the next step; they were not possible in the environment this was built in.
-- Answers are single extracted sentences, not generated text.
+- Except in AI mode, answers are single extracted sentences, not generated text.
 
 ## Tests
 
 ```bash
 pip install -r requirements-dev.txt
 ruff check core server eval tests e2e
-pytest -q                                   # 31 tests: retrieval, ingestion, API
+pytest -q                                   # 42 tests: retrieval, ingestion, API, streaming, citation checks
 python -m eval.benchmark                    # retrieval benchmark
 python e2e/run_ui.py http://127.0.0.1:8000 e2e/out   # browser test, saves screenshots
 ```
